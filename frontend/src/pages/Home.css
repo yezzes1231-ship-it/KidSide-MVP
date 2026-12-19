@@ -1,0 +1,84 @@
+@keyframes ink-appear { from { opacity: .22; } to { opacity: 1; } }
+.atlas-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; color: #656a72; font-size: 12px; }
+.atlas-legend,.atlas-legend span { display: inline-flex; align-items: center; }
+.atlas-legend { gap: 12px; }
+.atlas-legend span { gap: 5px; }
+.atlas-legend i { width: 7px; height: 7px; border-radius: 2px; background: #23272a; }
+.atlas-legend span + span i { background: #b5b1a9; }
+.mountain-figure { width: 100%; max-width: 468px; min-width: 0; margin: 0 auto; }
+.mountain-art { display: block; width: 100%; height: auto; }
+.mountain-glyph { font-family: "Kaiti SC",STKaiti,KaiTi,"Songti SC",serif; }
+.mountain-glyph.is-pending { fill: var(--pending-ink, #8c8d90); }
+.mountain-letters-on-blue { --read-ink: white; --pending-ink: #adcee9; }
+.mountain-glyph.is-read { fill: var(--read-ink, #155f9d); font-weight: 650; }
+.mountain-caption { margin: 1px 4% 0; }
+.mountain-caption .atlas-legend i { background: #0d6bbf; }
+.mountain-caption .atlas-legend span + span i { background: #a2acb4; }
+.mountain-ink { animation: ink-appear .55s ease both; }
+.rain-ripples ellipse { fill: #75c9f4; animation: soft-rain 4.8s ease-in infinite; opacity: 0; }
+.rain-ripples ellipse:nth-child(2) { animation-delay: 1.5s; }
+.rain-ripples ellipse:nth-child(3) { animation-delay: 2.8s; }
+@keyframes soft-rain { 0%,62%,100% { opacity: 0; transform: translateY(-8px); } 70% { opacity: .62; } 92% { opacity: 0; transform: translateY(12px); } }
+
+/* The artwork and the recording tools share a single desktop workspace. */
+.collection-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 72px);
+  align-items: center;
+  padding: 18px 0 34px;
+}
+.collection-intro { padding-left: clamp(0px, 2vw, 28px); overflow-wrap: anywhere; }
+.collection-intro h1 { font: 600 clamp(30px, 4vw, 54px)/1.25 var(--display); letter-spacing: .025em; }
+.collection-intro h1::before {
+  content: ''; display: block; width: 33px; height: 3px; margin-bottom: 19px;
+  background: var(--ink); border-radius: 3px; transform: rotate(-3deg);
+}
+.record-hint { margin-top: 16px; font-size: clamp(17px, 1.7vw, 22px); font-weight: 500; text-wrap: balance; }
+.record-hint strong { color: var(--deep-blue); }
+.collection-actions { max-width: 426px; margin-top: 30px; }
+.record-action { flex-direction: column; gap: 4px; padding: 18px 14px; border-radius: 50px; }
+.record-action > span { display: flex; align-items: center; gap: 7px; font-size: clamp(18px, 1.8vw, 22px); font-weight: 600; }
+.record-action small { font-size: 14px; font-weight: 400; text-wrap: balance; }
+.record-action small span { white-space: nowrap; }
+.collection-summary { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 clamp(10px, 2vw, 26px); margin-top: 10px; }
+.collection-summary button, .history-links button { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; min-height: 34px; font-size: 14px; }
+.import-link, .archive-link, .history-links button { color: var(--blue); }
+.collection-summary button:hover, .history-links button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.criteria-link { color: var(--secondary-ink); }
+.collection-art { position: relative; width: min(100%, clamp(365px, 49vh, 464px)); justify-self: center; }
+.open-collection { display: block; width: 100%; }
+.collection-art .atlas-controls { margin: 6px 0 0; min-height: 32px; justify-content: center; gap: 16px; }
+.atlas-legend { gap: 18px; }
+.atlas-legend span { gap: 7px; }
+.atlas-legend i { border-radius: 50%; width: 8px; height: 8px; }
+.collection-history { border-top: 1px solid var(--rule); padding-top: 26px; }
+.collection-history-heading, .history-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.collection-history-heading { justify-content: space-between; margin-bottom: 12px; }
+.collection-history-heading h2 { font-size: 21px; }
+.history-links { gap: 22px; }
+.history-links button:first-child { color: var(--secondary-ink); }
+.collection-history > p { color: var(--secondary-ink); padding: 14px 0; }
+@media (max-width: 940px) {
+  .collection-actions { margin-top: 22px; }
+  .collection-intro { padding-left: 0; }
+  .record-action small { font-size: 13px; }
+}
+@media (max-width: 740px) {
+  .collection-layout { padding: 34px 0; gap: 12px; }
+  .collection-intro h1 { font-size: clamp(24px, 4.6vw, 32px); }
+  .collection-intro h1::before { margin-bottom: 12px; width: 24px; }
+  .collection-summary button, .history-links button { font-size: 13px; }
+  .collection-art { padding-top: 20px; }
+  .atlas-legend { gap: 8px; }
+  .collection-history-heading h2 { font-size: 18px; }
+  .history-links { gap: 10px; }
+}
+@media (max-width: 560px) {
+  .collection-layout { grid-template-columns: minmax(0, 1fr); }
+  .collection-intro h1 { font-size: clamp(24px, 8.6vw, 36px); }
+  .collection-art { max-width: 280px; margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rain-ripples ellipse, .mountain-ink { animation: none; }
+}

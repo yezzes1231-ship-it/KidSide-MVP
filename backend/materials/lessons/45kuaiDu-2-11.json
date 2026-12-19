@@ -1,0 +1,974 @@
+{
+  "id": "45kuaiDu-2-11",
+  "title": "《四五快读》第二册 · 第十一课",
+  "aliases": [
+    "四五快读第二册第十一课",
+    "四五快读第二册 第十一课",
+    "第二册第十一课",
+    "四五快读 第十一课",
+    "第十一课"
+  ],
+  "audio_groups": [
+    {
+      "id": "45kuaiDu-2-11-ag-c01",
+      "type": "character",
+      "page": 12,
+      "order": 1,
+      "unit_ids": [
+        "45kuaiDu-2-11-c01",
+        "45kuaiDu-2-11-c02",
+        "45kuaiDu-2-11-c03",
+        "45kuaiDu-2-11-c04",
+        "45kuaiDu-2-11-c05",
+        "45kuaiDu-2-11-c06",
+        "45kuaiDu-2-11-c07",
+        "45kuaiDu-2-11-c08",
+        "45kuaiDu-2-11-c09",
+        "45kuaiDu-2-11-c10",
+        "45kuaiDu-2-11-c11",
+        "45kuaiDu-2-11-c12",
+        "45kuaiDu-2-11-c13",
+        "45kuaiDu-2-11-c14",
+        "45kuaiDu-2-11-c15",
+        "45kuaiDu-2-11-c16"
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-ag-w01",
+      "type": "word",
+      "page": 13,
+      "order": 2,
+      "unit_ids": [
+        "45kuaiDu-2-11-w01",
+        "45kuaiDu-2-11-w02",
+        "45kuaiDu-2-11-w03",
+        "45kuaiDu-2-11-w04",
+        "45kuaiDu-2-11-w05",
+        "45kuaiDu-2-11-w06",
+        "45kuaiDu-2-11-w07",
+        "45kuaiDu-2-11-w08",
+        "45kuaiDu-2-11-w09",
+        "45kuaiDu-2-11-w10",
+        "45kuaiDu-2-11-w11",
+        "45kuaiDu-2-11-w12",
+        "45kuaiDu-2-11-w13",
+        "45kuaiDu-2-11-w14",
+        "45kuaiDu-2-11-w15",
+        "45kuaiDu-2-11-w16",
+        "45kuaiDu-2-11-w17",
+        "45kuaiDu-2-11-w18",
+        "45kuaiDu-2-11-w19"
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-ag-s01",
+      "type": "sentence",
+      "page": 14,
+      "order": 3,
+      "unit_ids": [
+        "45kuaiDu-2-11-s01"
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-ag-s02",
+      "type": "sentence",
+      "page": 14,
+      "order": 4,
+      "unit_ids": [
+        "45kuaiDu-2-11-s02"
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-ag-s03",
+      "type": "sentence",
+      "page": 14,
+      "order": 5,
+      "unit_ids": [
+        "45kuaiDu-2-11-s03"
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-ag-s04",
+      "type": "sentence",
+      "page": 14,
+      "order": 6,
+      "unit_ids": [
+        "45kuaiDu-2-11-s04"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "45kuaiDu-2-11-c01",
+      "type": "character",
+      "page": 12,
+      "text": "会",
+      "syllables": [
+        [
+          "会",
+          "hui",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c02",
+      "type": "character",
+      "page": 12,
+      "text": "见",
+      "syllables": [
+        [
+          "见",
+          "jian",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c03",
+      "type": "character",
+      "page": 12,
+      "text": "早",
+      "syllables": [
+        [
+          "早",
+          "zao",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c04",
+      "type": "character",
+      "page": 12,
+      "text": "雪",
+      "syllables": [
+        [
+          "雪",
+          "xue",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c05",
+      "type": "character",
+      "page": 12,
+      "text": "鸡",
+      "syllables": [
+        [
+          "鸡",
+          "ji",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c06",
+      "type": "character",
+      "page": 12,
+      "text": "绿",
+      "syllables": [
+        [
+          "绿",
+          "lü",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c07",
+      "type": "character",
+      "page": 12,
+      "text": "黄",
+      "syllables": [
+        [
+          "黄",
+          "huang",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c08",
+      "type": "character",
+      "page": 12,
+      "text": "青",
+      "syllables": [
+        [
+          "青",
+          "qing",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c09",
+      "type": "character",
+      "page": 12,
+      "text": "鱼",
+      "syllables": [
+        [
+          "鱼",
+          "yu",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c10",
+      "type": "character",
+      "page": 12,
+      "text": "做",
+      "syllables": [
+        [
+          "做",
+          "zuo",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c11",
+      "type": "character",
+      "page": 12,
+      "text": "飞",
+      "syllables": [
+        [
+          "飞",
+          "fei",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c12",
+      "type": "character",
+      "page": 12,
+      "text": "跑",
+      "syllables": [
+        [
+          "跑",
+          "pao",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c13",
+      "type": "character",
+      "page": 12,
+      "text": "要",
+      "syllables": [
+        [
+          "要",
+          "yao",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c14",
+      "type": "character",
+      "page": 12,
+      "text": "吃",
+      "syllables": [
+        [
+          "吃",
+          "chi",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c15",
+      "type": "character",
+      "page": 12,
+      "text": "鸟",
+      "syllables": [
+        [
+          "鸟",
+          "niao",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-c16",
+      "type": "character",
+      "page": 12,
+      "text": "他",
+      "syllables": [
+        [
+          "他",
+          "ta",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w01",
+      "type": "word",
+      "page": 13,
+      "text": "看见",
+      "syllables": [
+        [
+          "看",
+          "kan",
+          4
+        ],
+        [
+          "见",
+          "jian",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w02",
+      "type": "word",
+      "page": 13,
+      "text": "会见",
+      "syllables": [
+        [
+          "会",
+          "hui",
+          4
+        ],
+        [
+          "见",
+          "jian",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w03",
+      "type": "word",
+      "page": 13,
+      "text": "学会",
+      "syllables": [
+        [
+          "学",
+          "xue",
+          2
+        ],
+        [
+          "会",
+          "hui",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w04",
+      "type": "word",
+      "page": 13,
+      "text": "早上",
+      "syllables": [
+        [
+          "早",
+          "zao",
+          3
+        ],
+        [
+          "上",
+          "shang",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w05",
+      "type": "word",
+      "page": 13,
+      "text": "大雪",
+      "syllables": [
+        [
+          "大",
+          "da",
+          4
+        ],
+        [
+          "雪",
+          "xue",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w06",
+      "type": "word",
+      "page": 13,
+      "text": "小雪",
+      "syllables": [
+        [
+          "小",
+          "xiao",
+          3
+        ],
+        [
+          "雪",
+          "xue",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w07",
+      "type": "word",
+      "page": 13,
+      "text": "雪花",
+      "syllables": [
+        [
+          "雪",
+          "xue",
+          3
+        ],
+        [
+          "花",
+          "hua",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w08",
+      "type": "word",
+      "page": 13,
+      "text": "白雪",
+      "syllables": [
+        [
+          "白",
+          "bai",
+          2
+        ],
+        [
+          "雪",
+          "xue",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w09",
+      "type": "word",
+      "page": 13,
+      "text": "雪人",
+      "syllables": [
+        [
+          "雪",
+          "xue",
+          3
+        ],
+        [
+          "人",
+          "ren",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w10",
+      "type": "word",
+      "page": 13,
+      "text": "雪山",
+      "syllables": [
+        [
+          "雪",
+          "xue",
+          3
+        ],
+        [
+          "山",
+          "shan",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w11",
+      "type": "word",
+      "page": 13,
+      "text": "雪地",
+      "syllables": [
+        [
+          "雪",
+          "xue",
+          3
+        ],
+        [
+          "地",
+          "di",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w12",
+      "type": "word",
+      "page": 13,
+      "text": "下雪天",
+      "syllables": [
+        [
+          "下",
+          "xia",
+          4
+        ],
+        [
+          "雪",
+          "xue",
+          3
+        ],
+        [
+          "天",
+          "tian",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w13",
+      "type": "word",
+      "page": 13,
+      "text": "小鸡",
+      "syllables": [
+        [
+          "小",
+          "xiao",
+          3
+        ],
+        [
+          "鸡",
+          "ji",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w14",
+      "type": "word",
+      "page": 13,
+      "text": "大鸡",
+      "syllables": [
+        [
+          "大",
+          "da",
+          4
+        ],
+        [
+          "鸡",
+          "ji",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w15",
+      "type": "word",
+      "page": 13,
+      "text": "绿草",
+      "syllables": [
+        [
+          "绿",
+          "lü",
+          4
+        ],
+        [
+          "草",
+          "cao",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w16",
+      "type": "word",
+      "page": 13,
+      "text": "绿叶",
+      "syllables": [
+        [
+          "绿",
+          "lü",
+          4
+        ],
+        [
+          "叶",
+          "ye",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w17",
+      "type": "word",
+      "page": 13,
+      "text": "黄花",
+      "syllables": [
+        [
+          "黄",
+          "huang",
+          2
+        ],
+        [
+          "花",
+          "hua",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w18",
+      "type": "word",
+      "page": 13,
+      "text": "黄牛",
+      "syllables": [
+        [
+          "黄",
+          "huang",
+          2
+        ],
+        [
+          "牛",
+          "niu",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-11-w19",
+      "type": "word",
+      "page": 13,
+      "text": "青草",
+      "syllables": [
+        [
+          "青",
+          "qing",
+          1
+        ],
+        [
+          "草",
+          "cao",
+          3
+        ]
+      ]
+    },
+    {
+      "type": "sentence",
+      "page": 14,
+      "text": "我学会好多生字",
+      "syllables": [
+        [
+          "我",
+          "wo",
+          3
+        ],
+        [
+          "学",
+          "xue",
+          2
+        ],
+        [
+          "会",
+          "hui",
+          4
+        ],
+        [
+          "好",
+          "hao",
+          3
+        ],
+        [
+          "多",
+          "duo",
+          1
+        ],
+        [
+          "生",
+          "sheng",
+          1
+        ],
+        [
+          "字",
+          "zi",
+          4
+        ]
+      ],
+      "id": "45kuaiDu-2-11-s01"
+    },
+    {
+      "type": "sentence",
+      "page": 14,
+      "text": "树上有爱唱歌的小黄鸟",
+      "syllables": [
+        [
+          "树",
+          "shu",
+          4
+        ],
+        [
+          "上",
+          "shang",
+          4
+        ],
+        [
+          "有",
+          "you",
+          3
+        ],
+        [
+          "爱",
+          "ai",
+          4
+        ],
+        [
+          "唱",
+          "chang",
+          4
+        ],
+        [
+          "歌",
+          "ge",
+          1
+        ],
+        [
+          "的",
+          "de",
+          0
+        ],
+        [
+          "小",
+          "xiao",
+          3
+        ],
+        [
+          "黄",
+          "huang",
+          2
+        ],
+        [
+          "鸟",
+          "niao",
+          3
+        ]
+      ],
+      "id": "45kuaiDu-2-11-s02"
+    },
+    {
+      "type": "sentence",
+      "page": 14,
+      "text": "天下大雪。早上，我看见地上有好多白雪",
+      "syllables": [
+        [
+          "天",
+          "tian",
+          1
+        ],
+        [
+          "下",
+          "xia",
+          4
+        ],
+        [
+          "大",
+          "da",
+          4
+        ],
+        [
+          "雪",
+          "xue",
+          3
+        ],
+        [
+          "早",
+          "zao",
+          3
+        ],
+        [
+          "上",
+          "shang",
+          4
+        ],
+        [
+          "我",
+          "wo",
+          3
+        ],
+        [
+          "看",
+          "kan",
+          4
+        ],
+        [
+          "见",
+          "jian",
+          4
+        ],
+        [
+          "地",
+          "di",
+          4
+        ],
+        [
+          "上",
+          "shang",
+          4
+        ],
+        [
+          "有",
+          "you",
+          3
+        ],
+        [
+          "好",
+          "hao",
+          3
+        ],
+        [
+          "多",
+          "duo",
+          1
+        ],
+        [
+          "白",
+          "bai",
+          2
+        ],
+        [
+          "雪",
+          "xue",
+          3
+        ]
+      ],
+      "id": "45kuaiDu-2-11-s03"
+    },
+    {
+      "type": "sentence",
+      "page": 14,
+      "text": "我和妈妈、爸爸去奶奶家。在奶奶家，我看见大山、水田和水牛",
+      "syllables": [
+        [
+          "我",
+          "wo",
+          3
+        ],
+        [
+          "和",
+          "he",
+          2
+        ],
+        [
+          "妈",
+          "ma",
+          1
+        ],
+        [
+          "妈",
+          "ma",
+          1
+        ],
+        [
+          "爸",
+          "ba",
+          4
+        ],
+        [
+          "爸",
+          "ba",
+          4
+        ],
+        [
+          "去",
+          "qu",
+          4
+        ],
+        [
+          "奶",
+          "nai",
+          3
+        ],
+        [
+          "奶",
+          "nai",
+          3
+        ],
+        [
+          "家",
+          "jia",
+          1
+        ],
+        [
+          "在",
+          "zai",
+          4
+        ],
+        [
+          "奶",
+          "nai",
+          3
+        ],
+        [
+          "奶",
+          "nai",
+          3
+        ],
+        [
+          "家",
+          "jia",
+          1
+        ],
+        [
+          "我",
+          "wo",
+          3
+        ],
+        [
+          "看",
+          "kan",
+          4
+        ],
+        [
+          "见",
+          "jian",
+          4
+        ],
+        [
+          "大",
+          "da",
+          4
+        ],
+        [
+          "山",
+          "shan",
+          1
+        ],
+        [
+          "水",
+          "shui",
+          3
+        ],
+        [
+          "田",
+          "tian",
+          2
+        ],
+        [
+          "和",
+          "he",
+          2
+        ],
+        [
+          "水",
+          "shui",
+          3
+        ],
+        [
+          "牛",
+          "niu",
+          2
+        ]
+      ],
+      "id": "45kuaiDu-2-11-s04"
+    }
+  ]
+}

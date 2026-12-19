@@ -1,0 +1,44 @@
+# 本机环境与构建产物
+.DS_Store
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.vite/
+frontend/dist/
+coverage/
+artifacts/
+*.log
+
+# 密钥与本地配置
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+ios/Local/
+xcuserdata/
+
+# 实验输入、识别结果和本地资料
+/AI2026A-*/
+/技术实现/
+/legacy-previews/
+*.sketch
+*.m4a
+*.wav
+*.webm
+*.mp3
+*.aac
+*.ogg
+*.mp4
+*.flac
+*.tgz
+*.tar.gz
+*.zip
+
+/samples/
+/experiments/
+/backend/split/outputs/
+/试听陪你教音频切分.command
