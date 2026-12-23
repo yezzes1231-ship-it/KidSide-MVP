@@ -20,7 +20,6 @@ class PiApiTests(unittest.IsolatedAsyncioTestCase):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch('backend.pi.runlog.LOGS',Path(tmp)))
         env = self.enterContext(patch.dict('os.environ', DEEPSEEK_API_KEY='sk-test-local-only', DASHSCOPE_API_KEY='test'))
-        env.pop('KIDSIDE_ANALYZER', None)
         env.pop('KIDSIDE_PI_MODEL', None)
         self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://127.0.0.1:8787',
             headers={'Origin':'http://localhost:5173', 'X-Local-Analysis':'1','X-Analysis-Id':str(uuid4())})

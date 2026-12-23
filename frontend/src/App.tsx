@@ -190,53 +190,6 @@ export default function App() {
 
   const [page, activityId] = route.split('/');
   const activity = activities.find(item => item.id === activityId);
-  useEffect(() => {
-    if (!activity?.audio || activity.sample) return;
-    const pending = (page === 'confirm' || page === 'activity') && activity.awaitingConfirmation &&
-      activity.analysis && 'independentCharacters' in activity.analysis &&
-      ((activity.analysis.decisionVersion === '5.1-experiment' && location.port === '5175') ||
-       (!activity.analysis.nonIndependentCharacters && activity.analysis.details?.some(d => d.kind === 'word')) ||
-       ((activity.analysis.sentenceReviewVersion ?? 0) < 3 && activity.analysis.details?.some(d => d.kind === 'sentence' && d.rows?.length))) &&
-      ['localhost', '127.0.0.1'].includes(location.hostname);
-    if (!pending && ((page !== 'report' && page !== 'analysis') ||
-        (activity.analysis && !('reason' in activity.analysis)))) return;
-    const recording = activity.audio;
-    let disposed = false;
-    async function restoreReport(current: Activity) {
-      const bytes = await crypto.subtle.digest('SHA-256', await recording.arrayBuffer());
-      const digest = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
-      if (disposed) return;
-      if (pending) {
-        // 仅复核当前打开的旧待确认记录。原录音留在浏览器，确认前只更新内存。
-        const response = await fetch('/api/recheck-pending', {
-          method: 'POST', headers: {'Content-Type': 'application/json', 'X-Local-Analysis': '1', 'X-Recording-Digest': digest},
-          body: JSON.stringify(current.analysis),
-        });
-        if (!response.ok || disposed) return;
-        const analysis = await response.json();
-        if (!disposed && analysis.decisionVersion === '5.1-experiment') return;
-        if (!disposed && Array.isArray(analysis.independentCharacters) && Array.isArray(analysis.nonIndependentCharacters)) {
-          upsert({...current, analysis});
-        }
-        return;
-      }
-      const response = await fetch('/api/local-report/' + current.id, { method: 'POST', headers: {
-        'X-Local-Analysis': '1', 'X-Recording-Digest': digest,
-      } });
-      if (!response.ok || disposed) return;
-      const cached = await response.json();
-      if (disposed || cached.note !== (current.input?.note ?? '') ||
-          JSON.stringify(cached.targets) !== JSON.stringify(current.items.map(item => item.text))) return;
-      if (!cached.result?.report) return;
-      const next = withAnalysis(current, cached.result);
-      await storage.saveDraft(next, current.revision);
-      if (!disposed) upsert(next);
-    }
-    restoreReport(activity).catch(error => {
-      if (!disposed && error instanceof RevisionConflictError) upsert(error.latest);
-    });
-    return () => { disposed = true; };
-  }, [page, activity]);
   // Resume the same in-memory job after a reload without re-uploading the recording.
   const resumed = useRef('');
   useEffect(() => {

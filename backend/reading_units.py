@@ -3,7 +3,7 @@ import re
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 
-from backend.materials import hanzi, load_lessons, resolve_audio_group
+from backend.materials import hanzi
 
 @dataclass
 class Match:
@@ -31,13 +31,6 @@ def timeline(rows):
         text.append(value)
         owners.extend([i] * len(value))
     return "".join(text), owners
-
-
-def materials():
-    lessons = load_lessons()
-    for lesson in lessons:
-        for group in lesson.get("audio_groups", []):
-            yield resolve_audio_group(group["id"], lessons)
 
 
 def _sentences(group, target, text, offset):

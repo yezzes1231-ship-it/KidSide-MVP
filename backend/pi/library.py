@@ -1,6 +1,6 @@
 """按教材原文检索，保留独立练习的边界。"""
 import json
-from ..split import reading_units as ru
+from .. import reading_units as ru
 from .engine import HERE
 
 def entries():

@@ -2,13 +2,11 @@
 
 LocalApi 负责分发以下请求。
 - /api/analysis：上传录音文件做完整分析
-- /api/local-report/{id}：从临时文件恢复上次未完成的报告
 """
 import asyncio
 import json
 import os
 import re
-import tempfile
 import time
 from urllib.parse import urlparse
 
@@ -20,9 +18,6 @@ from fastapi.responses import JSONResponse
 from . import progress
 from .pi import service as pi_service, runlog
 from .pi.engine import AnalysisError, HAN
-from .pipeline import recheck_pending
-from .reading.pipeline import process_audio
-from .materials import resolve_material
 
 # 上传音频的字节数上限（128 MB，额外留出一点余量）
 MAX_BYTES = 128 * 1024 ** 2 + 256 * 1024
@@ -36,8 +31,7 @@ def valid_targets(targets):
 class LocalApi:
     """请求分发器：校验来源与鉴权，把不同的接口请求路由到对应的分析逻辑。"""
 
-    def __init__(self, read_key):
-        self.read_key = read_key
+    def __init__(self):
         self.jobs = {}
         self.running = {}
         self.finished = {}
@@ -61,9 +55,8 @@ class LocalApi:
         返回 None 表示不是本服务要处理的路径，由外层返回 404。
         """
         path = request.url.path
-        recovery = re.fullmatch(r'/api/local-report/([0-9a-f-]{36})', path)
         logs = re.fullmatch(r'/api/runs(?:/([a-f0-9-]{36})(/materials)?)?', path)
-        if not logs and not recovery and path not in ('/api/analysis', '/api/analysis-progress', '/api/analysis-cancel', '/api/recheck-pending'):
+        if not logs and path not in ('/api/analysis', '/api/analysis-progress', '/api/analysis-cancel'):
             return None
 
         def send(status, data):
@@ -111,37 +104,6 @@ class LocalApi:
                 snapshot['seconds'] = int(time.monotonic()-job.started)
             return send(200, snapshot)
 
-        if recovery:
-            rec_file = os.path.join(tempfile.gettempdir(), 'zizai-report-recovery-' + str(os.getuid()),
-                                    recovery.group(1) + '.json')
-            try:
-                with open(rec_file, 'r', encoding='utf-8') as f:
-                    cached = json.load(f)
-            except (OSError, json.JSONDecodeError):
-                return send(404, {})
-            if cached.get('audio') != request.headers.get('x-recording-digest'):
-                return send(404, {})
-            return send(200, {'targets': cached.get('targets'), 'note': cached.get('note'), 'result': cached.get('result')})
-
-        if path == '/api/recheck-pending':
-            digest = request.headers.get('x-recording-digest', '')
-            if not re.fullmatch(r'[0-9a-f]{64}', digest):
-                return send(400, {})
-            try:
-                if int(request.headers.get('content-length', '0')) > 4 * 1024 ** 2:
-                    return send(413, {})
-                result = await asyncio.to_thread(recheck_pending, await request.json(), digest)
-            except (OSError, ValueError, TypeError, AttributeError, IndexError, KeyError):
-                return send(400, {})
-            return send(200, result) if result else send(404, {})
-
-        engine = os.getenv('KIDSIDE_ANALYZER', 'pi')
-        if engine not in ('pi', 'legacy'):
-            return send(503, {'error': '请检查 KIDSIDE_ANALYZER 配置。'})
-        key = self.read_key()
-        if engine == 'legacy' and not key:
-            return send(503, {'error': '尚未配置模型密钥。请在项目根目录的 .env.local 填入 DASHSCOPE_API_KEY，保存后再次提交。'})
-
         content_length = request.headers.get('content-length')
         if content_length and content_length.isdigit():
             if int(content_length) > MAX_BYTES:
@@ -184,24 +146,8 @@ class LocalApi:
             if not data or len(data) > 128 * 1024 ** 2:
                 return send(400, {'error': '请检查录音与教学内容。'})
 
-            if engine == 'pi':
-                return send(200, await pi_service.analyze(data, recent=recent, materials=materials,
-                    model=model, thinking=thinking, token=job_id, filename=file.filename))
-
-            # Explicit legacy mode only. Never retry a paid failure on a second engine.
-            ext = os.path.splitext(file.filename)[1].lower() or '.m4a'
-            with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
-                tmp.write(data)
-                audio_path = tmp.name
-            try:
-                result = await asyncio.to_thread(
-                    process_audio, audio_path, key, resolve_material, online=True, provider='deepseek')
-            finally:
-                try:
-                    os.unlink(audio_path)
-                except OSError:
-                    pass
-            return send(200, result)
+            return send(200, await pi_service.analyze(data, recent=recent, materials=materials,
+                model=model, thinking=thinking, token=job_id, filename=file.filename))
 
         if job_id and not runlog.ID.fullmatch(job_id):
             return send(400, {'error':'无效的分析编号。'})
@@ -218,8 +164,7 @@ class LocalApi:
 
         async def execute():
             job = progress.Progress()
-            if engine == 'pi':
-                job.started = time.monotonic()
+            job.started = time.monotonic()
             if job_id:
                 self.jobs[job_id] = job
             token = progress.current.set(job)
@@ -235,8 +180,8 @@ class LocalApi:
                 return send(502, {'error': '分析超时或已中断，请尝试较短的录音。'})
             except httpx.HTTPError:
                 return send(502, {'error': '无法连接百炼，请检查网络后重试。'})
-            except Exception as error:
-                return send(502, {'error': '分析未能完成，请检查本机模型和服务配置。' if engine == 'pi' else str(error)})
+            except Exception:
+                return send(502, {'error': '分析未能完成，请检查本机模型和服务配置。'})
             finally:
                 progress.current.reset(token)
                 self.jobs.pop(job_id, None)
@@ -245,7 +190,7 @@ class LocalApi:
             return await execute()
         def finished(task):
             self.running.pop(job_id, None)
-            if engine == 'pi' and not task.cancelled() and not task.exception() and task.result().status_code==200:
+            if not task.cancelled() and not task.exception() and task.result().status_code==200:
                 self.finished[job_id] = task.result()
                 asyncio.get_running_loop().call_later(3600,self.finished.pop,job_id,None)
 
