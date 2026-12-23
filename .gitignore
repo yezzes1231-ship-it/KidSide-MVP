@@ -38,7 +38,11 @@ xcuserdata/
 *.tar.gz
 *.zip
 
-/samples/
+# 正式版仅保留 01 原始试听录音
 /experiments/
 /backend/split/outputs/
 /试听陪你教音频切分.command
+!/samples/audio-01.m4a
+
+# 本地 Whisper 权重
+/.models/

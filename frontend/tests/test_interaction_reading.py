@@ -176,7 +176,7 @@ class TestProductionUpload(unittest.IsolatedAsyncioTestCase):
         raw = [dict(begin_time=a, end_time=b, speaker_id=s, text=line, words=[])
                for a,b,s,line in [(880,2600,1,'来，这是什么字？'), (2960,3840,2,'马。'),
                                    (5680,12160,2,'你哥姐来黑去出。')]]
-        with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ'), \
+        with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ', KIDSIDE_ANALYZER='legacy'), \
                 patch.object(api,'read_key',return_value='offline'), \
                 patch.object(pipeline,'OUT',Path(tmp)/'results'), \
                 patch.object(asr,'HERE',Path(tmp)), \

@@ -92,7 +92,7 @@ export default function Materials() {
       </form>
       <section className="material-list" aria-labelledby="material-list-title">
         <div className="material-list-heading"><h2 id="material-list-title">已录入材料</h2><span>{materials.length} 份</span></div>
-        <p className="fine-print material-local-note">材料暂存当前浏览器，尚未接入录音分析的自动匹配。</p>
+        <p className="fine-print material-local-note">材料仅保存在当前浏览器，供查阅。录音分析无需在此录入。</p>
         {loading ? <p className="fine-print">正在读取材料…</p> : !materials.length ? <div className="empty-state material-empty"><BookOpen size={32} strokeWidth={1.3}/><h2>还没有教学材料</h2><p>录入第一份教材或绘本，建立自己的教学材料库。</p></div> : <div className="material-items">{materials.map(material => <article key={material.id} className="material-item">
           <div className="material-item-icon"><FileText size={21} strokeWidth={1.5}/></div>
           <div className="material-item-main"><h3>{material.title}</h3><p className="fine-print">{material.kind} · {new Date(material.updatedAt).toLocaleDateString('zh-CN')}</p>

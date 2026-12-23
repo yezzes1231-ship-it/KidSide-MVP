@@ -9,16 +9,17 @@ import Record from './pages/Record';
 import Content from './pages/Content';
 import ActivityDetail from './pages/ActivityDetail';
 import Report from './pages/Report';
+import Logs from './pages/Logs';
 import Guide from './pages/Guide';
 import { Dialog, type DialogProps } from './components/ui';
 import { sampleActivities, sampleReports } from './data/samples';
 import { RevisionConflictError, storage } from './lib/storage';
 import Confirmation from './pages/Confirmation';
 import AnalysisProgress from './components/AnalysisProgress';
-import { type Progress, analyzeRecording, withAnalysis } from './lib/analysis';
+import { type Progress, type PiChoice, analyzeRecording, withAnalysis } from './lib/analysis';
 import { decodeDuration } from './lib/audio';
 import { useRecorder } from './hooks/useRecorder';
-import type { Activity } from './types';
+import type { Activity, TeachingObject } from './types';
 
 const routeFromLocation = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'home';
 const sortActivities = (activities: Activity[]) => [...activities].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
@@ -49,12 +50,20 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState<Progress | null>(null);
   const analyzing = progress !== null;
+  const analysisController = useRef<AbortController | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const cancelAnalysis = () => {
+    if (!analysisController.current || analysisController.current.signal.aborted) return;
+    setCancelling(true);
+    analysisController.current.abort();
+  };
   const [importing, setImporting] = useState(false);
   const [dialog, setDialog] = useState<Omit<DialogProps, 'onClose'> | null>(null);
   const [toast, setToast] = useState('');
   const [storageIssue, setStorageIssue] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
+  const unsavedMastery = useRef(false);
   const restore = useRef<ReturnType<typeof restoreLocal> | null>(null);
   const closeDialog = () => setDialog(null);
   const commitRoute = useCallback((next: string, replace = false) => {
@@ -78,24 +87,41 @@ export default function App() {
       return false;
     }
   };
-  const analyze = async (current: Activity) => {
-    if (analyzing || current.awaitingConfirmation) return;
+  const analyze = async (current: Activity, choice?: PiChoice, targets?: TeachingObject[]) => {
+    if (analyzing || saving) return;
+    const prior=current.analysis && 'independentCharacters' in current.analysis ? current.analysis : undefined;
+    const controller = new AbortController();
+    analysisController.current = controller;
     setProgress({stage: 'prepare'});
     try {
-      const result = await analyzeRecording(current, setProgress);
+      const result = await analyzeRecording(current, setProgress, activities, choice, targets, controller.signal);
+      analysisController.current = null;
+      setProgress({stage:'summary', message:'正在保存结果'});
+      if (prior && !('independentCharacters' in result)) throw new Error('本次未得到完整结果，原结果仍保留。');
       const next = withAnalysis(current, result);
+      if (prior && !current.awaitingConfirmation) next.previousReading=prior;
       if (await saveReading(current, next) && next.awaitingConfirmation) {
         commitRoute('confirm/' + current.id, true);
       }
     } catch (error) {
-      showError(error instanceof Error ? error.message : '分析失败，请重试。');
-    } finally { setProgress(null); }
+      if (error instanceof DOMException && error.name === 'AbortError') setToast('已取消分析，录音已保留');
+      else showError(error instanceof Error ? error.message : '分析失败，请重试。');
+    } finally { analysisController.current = null; setCancelling(false); setProgress(null); }
+  };
+  const saveMastery = async (reviewed:Activity) => {
+    if (saving || analyzing || reviewed.awaitingConfirmation) return;
+    setSaving(true);
+    try {
+      if (await saveReading(reviewed,{...reviewed,revision:reviewed.revision+1})) {
+        setToast('掌握程度已保存，识字档案已更新');
+      }
+    } finally {setSaving(false)}
   };
   const confirm = async (current: Activity, added: string[]) => {
     if (saving || !current.awaitingConfirmation) return;
     setSaving(true);
     try {
-      const next = { ...current, awaitingConfirmation: false, revision: current.revision + 1 };
+      const next = { ...current, previousReading: undefined, awaitingConfirmation: false, revision: current.revision + 1 };
       if (!await saveReading(current, next)) return;
       commitRoute('home', true);
       const preview = added.slice(0, 8).join('、') + (added.length > 8 ? '…' : '');
@@ -124,6 +150,12 @@ export default function App() {
     if (saving) return;
     if (analyzing) { setToast('正在分析，请保持页面打开'); return; }
     if (next === routeRef.current) return;
+    if (unsavedMastery.current) {
+      setDialog({title:'放弃掌握程度修改？',children:<p>这次修改还没有保存，离开后会恢复原来的判断。</p>,
+        actions:<><button className="button primary" onClick={closeDialog}>继续核对</button>
+          <button className="button quiet" onClick={()=>{closeDialog();commitRoute(next,fromHistory)}}>放弃并离开</button></>});
+      return;
+    }
     const currentRecording = recordingRef.current;
     if (currentRecording.state === 'finalizing' || importing) { setToast('正在检查并保存音频，请稍等片刻'); return; }
     if (currentRecording.state === 'requesting') currentRecording.cancel();
@@ -137,7 +169,7 @@ export default function App() {
   useEffect(() => {
     const pop = () => { const next = routeFromLocation(); history.replaceState(null, '', `#/${routeRef.current}`); navigateRef.current(next, true); };
     const leaving = (event: BeforeUnloadEvent) => {
-      if (recordingRef.current.state !== 'idle' || analyzing || saving || activities.some(activity => !activity.sample && !activity.savedLocally)) { event.preventDefault(); event.returnValue = ''; }
+      if (unsavedMastery.current || recordingRef.current.state !== 'idle' || analyzing || saving || activities.some(activity => !activity.sample && !activity.savedLocally)) { event.preventDefault(); event.returnValue = ''; }
     };
     window.addEventListener('popstate', pop); window.addEventListener('beforeunload', leaving);
     return () => { window.removeEventListener('popstate', pop); window.removeEventListener('beforeunload', leaving); };
@@ -205,25 +237,47 @@ export default function App() {
     });
     return () => { disposed = true; };
   }, [page, activity]);
+  // Resume the same in-memory job after a reload without re-uploading the recording.
+  const resumed = useRef('');
+  useEffect(() => {
+    if (!activity?.audio || activity.sample || analyzing ||
+        !['content', 'activity', 'analysis', 'confirm'].includes(page)) return;
+    const key = 'kidside-pi-'+activity.id+'-'+activity.revision;
+    if (resumed.current !== key && sessionStorage.getItem(key)) {
+      resumed.current = key;
+      void analyze(activity);
+    }
+  }, [page, activity]);
   const [nickname, setNickname] = useState(savedNickname);
   const renderPage = () => {
     if (loading) return <div className="loading-state"><BookOpen size={35} strokeWidth={1.3} /><p>正在读取识字记录…</p><LoaderCircle className="spin" size={19} /></div>;
     if (page === 'home') return <Home nickname={nickname} activities={activities} navigate={navigate} onRecord={begin} onImport={() => fileInput.current?.click()} busy={importing} />;
     if (page === 'history') return <History nickname={nickname} activities={activities} navigate={navigate} />;
+    if (page === 'logs') return <Logs key={route} id={activityId} navigate={navigate} />;
     if (page === 'materials') return <Materials />;
     if (page === 'record') return <Record previewHints={activityId === 'demo'} state={recording.state} elapsed={recording.elapsed} onBack={() => navigate('home')} onStart={() => void recording.start()} onStop={() => void recording.stop()} onCancel={() => { recording.cancel(); commitRoute('home'); }} />;
     if (page === 'guide') return <Guide navigate={navigate} />;
     if (activity && page === 'activity' && (activity.sample || !activity.savedLocally)) return <ActivityDetail activity={activity} navigate={navigate} retrySave={async () => { try { const next = { ...activity, savedLocally: true }; await storage.saveActivity(next); upsert(next); setToast('本次录音和内容已成功保存在本机'); } catch { showError('本机保存仍未成功，请检查浏览器站点存储空间与设置后重试。'); } }} />;
     if (activity && !activity.sample && ['activity', 'content', 'confirm', 'report', 'analysis'].includes(page)) {
       if (activity.analysis && ('report' in activity.analysis || 'independentCharacters' in activity.analysis)) {
-        if (activity.awaitingConfirmation) return <Confirmation key={activity.id} activity={activity} activities={activities}
-          onBack={() => navigate('history')} onConfirm={(reviewed, added) => void confirm(reviewed, added)} saving={saving} />;
-        if ('independentCharacters' in activity.analysis) return <Confirmation activity={activity}
-          activities={activities} onBack={() => navigate('history')} saving={false} />;
+        if (activity.awaitingConfirmation || 'independentCharacters' in activity.analysis)
+          return <Confirmation key={activity.id+'-'+activity.revision} activity={activity} activities={activities}
+            onBack={() => navigate('history')} saving={saving || analyzing}
+            dirtyRef={unsavedMastery}
+            onSaveMastery={reviewed=>void saveMastery(reviewed)}
+            onReanalyze={(targets,choice)=>void analyze(activity,choice,targets)}
+            onRestore={activity.previousReading ? async ()=>{
+              setSaving(true);
+              try {
+                await saveReading(activity,{...activity,analysis:activity.previousReading,previousReading:undefined,
+                  awaitingConfirmation:false,revision:activity.revision+1});
+              } finally {setSaving(false)}
+            } : undefined}
+            onConfirm={activity.awaitingConfirmation ? (reviewed, added) => void confirm(reviewed, added) : undefined} />;
         if ('report' in activity.analysis) return <AnalysisPreview key={activity.id} activity={activity} data={activity.analysis.report} navigate={navigate} />;
       }
       return <Content key={activity.id} activity={activity} onBack={() => navigate('home')}
-        busy={analyzing} onSubmit={() => void analyze(activity)} />;
+        onSave={saveReading} busy={analyzing} onSubmit={(current,choice) => void analyze(current,choice)} />;
     }
     if (activity && page === 'report' && activity.status === 'published' && activity.reportId && sampleReports[activity.reportId]) return <Report key={activity.id} activity={activity} report={sampleReports[activity.reportId]} navigate={navigate} />;
     return <div className="empty-state not-found"><BookOpen size={35} strokeWidth={1.3} /><h1>这份记录暂时找不到</h1><p>可能保存在另一个浏览器，或报告尚未发布。</p><button className="button primary" onClick={() => commitRoute('history', true)}>返回识字档案</button></div>;
@@ -237,5 +291,5 @@ export default function App() {
         {renderPage()}
       </main>
     </div>
-    <input ref={fileInput} className="visually-hidden" type="file" accept="audio/webm,audio/mp4,audio/mpeg,audio/wav,.webm,.m4a,.mp3,.wav" aria-label="导入识字录音" onChange={event => void importAudio(event.target.files?.[0])} />{toast && <div className="toast" role="status">{toast}</div>}{dialog && <Dialog {...dialog} onClose={closeDialog} />}{progress ? <AnalysisProgress progress={progress} /> : importing && <div className="import-overlay" role="status"><LoaderCircle className="spin" size={22} /><span>正在检查并保存音频…</span></div>}</>;
+    <input ref={fileInput} className="visually-hidden" type="file" accept="audio/webm,audio/mp4,audio/mpeg,audio/wav,.webm,.m4a,.mp3,.wav" aria-label="导入识字录音" onChange={event => void importAudio(event.target.files?.[0])} />{toast && <div className="toast" role="status">{toast}</div>}{dialog && <Dialog {...dialog} onClose={closeDialog} />}{progress ? <AnalysisProgress progress={progress} cancelling={cancelling} onCancel={analysisController.current ? cancelAnalysis : undefined} /> : importing && <div className="import-overlay" role="status"><LoaderCircle className="spin" size={22} /><span>正在检查并保存音频…</span></div>}</>;
 }

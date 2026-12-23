@@ -1,0 +1,135 @@
+{
+  "id": "45kuaiDu-2-20",
+  "title": "《四五快读》第二册 · 第二十课",
+  "aliases": [
+    "四五快读第二册第二十课",
+    "四五快读第二册 第二十课",
+    "第二册第二十课",
+    "四五快读 第二十课",
+    "第二十课"
+  ],
+  "audio_groups": [
+    {
+      "id": "45kuaiDu-2-20-ag-c01",
+      "type": "character",
+      "page": null,
+      "order": 1,
+      "unit_ids": [
+        "45kuaiDu-2-20-c01",
+        "45kuaiDu-2-20-c02",
+        "45kuaiDu-2-20-c03",
+        "45kuaiDu-2-20-c04",
+        "45kuaiDu-2-20-c05",
+        "45kuaiDu-2-20-c06",
+        "45kuaiDu-2-20-c07",
+        "45kuaiDu-2-20-c08"
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "45kuaiDu-2-20-c01",
+      "type": "character",
+      "page": null,
+      "text": "回",
+      "syllables": [
+        [
+          "回",
+          "hui",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-20-c02",
+      "type": "character",
+      "page": null,
+      "text": "公",
+      "syllables": [
+        [
+          "公",
+          "gong",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-20-c03",
+      "type": "character",
+      "page": null,
+      "text": "打",
+      "syllables": [
+        [
+          "打",
+          "da",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-20-c04",
+      "type": "character",
+      "page": null,
+      "text": "兔",
+      "syllables": [
+        [
+          "兔",
+          "tu",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-20-c05",
+      "type": "character",
+      "page": null,
+      "text": "请",
+      "syllables": [
+        [
+          "请",
+          "qing",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-20-c06",
+      "type": "character",
+      "page": null,
+      "text": "过",
+      "syllables": [
+        [
+          "过",
+          "guo",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-20-c07",
+      "type": "character",
+      "page": null,
+      "text": "吗",
+      "syllables": [
+        [
+          "吗",
+          "ma",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "45kuaiDu-2-20-c08",
+      "type": "character",
+      "page": null,
+      "text": "泳",
+      "syllables": [
+        [
+          "泳",
+          "yong",
+          3
+        ]
+      ]
+    }
+  ]
+}

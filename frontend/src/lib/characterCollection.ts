@@ -57,7 +57,8 @@ export function nonIndependentCharacters(activity: Activity) {
 export function characterCollection(curriculum: string[], activities: Activity[]) {
   const read = new Set<string>();
   // Existing Web reports predate confirmation. Keep them, applying the same evidence rule.
-  const confirmed = activities.filter(item => !item.sample && !item.awaitingConfirmation)
+  const confirmed = activities.filter(item => !item.sample && (!item.awaitingConfirmation || item.previousReading))
+    .map(item => item.previousReading ? {...item,analysis:item.previousReading} : item)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   for (const activity of confirmed) {
     for (const character of independentCharacters(activity)) read.add(character);
@@ -75,26 +76,33 @@ export function confirmationGroups(activity: Activity, activities: Activity[]) {
   };
 }
 
-export type ReviewChoice = '独立读出' | '本次未独立读对';
+export type ReviewChoice = '独立读出' | '本次未独立读对' | '未读出' | '待确认';
 export const reviewKey = (index: number, unit: string, position: number) => JSON.stringify([index, unit, position]);
 
 export function applyReview(activity: Activity, choices: Record<string, ReviewChoice>): Activity {
   const analysis = activity.analysis;
   if (!analysis || !('independentCharacters' in analysis) || !analysis.details || !Object.keys(choices).length) return activity;
-  const known = new Set(analysis.independentCharacters);
-  const practice = new Set(nonIndependentCharacters(activity));
+  const changed = new Set<string>();
   const details = analysis.details.map(detail => ({
     ...detail,
     rows: detail.rows?.map(row => {
-      if (row.decision !== '待确认' || !row.character || !row.unit_id || !row.position || !detail.segment) return row;
+      if (!row.character || !row.unit_id || !row.position || !detail.segment) return row;
       const decision = choices[reviewKey(detail.segment.index, row.unit_id, row.position)];
-      if (!decision) return row;
-      const independent = decision === '独立读出';
-      (independent ? known : practice).add(row.character);
-      return {...row, decision, independence: independent ? '独立认读' : '非独立认读',
-        originalDecision: row.decision, userConfirmed: true};
+      if (!decision || decision === row.decision) return row;
+      changed.add(row.character);
+      const originalDecision = row.originalDecision ?? row.decision;
+      return {...row, decision, originalDecision, userConfirmed:decision !== originalDecision,
+        independence:decision==='独立读出'?'独立认读':decision==='本次未独立读对'?'非独立认读':decision};
     }),
   }));
+  // Replace only affected characters. A second independent occurrence still counts.
+  const known = new Set(analysis.independentCharacters.filter(ch=>!changed.has(ch)));
+  const practice = new Set(nonIndependentCharacters(activity).filter(ch=>!changed.has(ch)));
+  for (const detail of details) for (const row of detail.rows ?? []) {
+    if (!row.character || !changed.has(row.character)) continue;
+    if (row.decision==='独立读出') known.add(row.character);
+    if (['本次未独立读对','提示后读出','跟读'].includes(row.decision)) practice.add(row.character);
+  }
   return {...activity, analysis: {...analysis, details, independentCharacters: [...known],
     independentCount: known.size, nonIndependentCharacters: [...practice].filter(ch => !known.has(ch))}};
 }

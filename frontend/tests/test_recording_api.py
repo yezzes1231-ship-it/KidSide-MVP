@@ -10,8 +10,9 @@ import httpx
 from backend.web_server import app, api
 
 
-class RecordingApiTests(unittest.IsolatedAsyncioTestCase):
+class LegacyRecordingApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.enterContext(patch.dict('os.environ', KIDSIDE_ANALYZER='legacy'))
         self.client = httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url='http://localhost:5173',
             headers={'Origin': 'http://localhost:5173', 'X-Local-Analysis': '1'},

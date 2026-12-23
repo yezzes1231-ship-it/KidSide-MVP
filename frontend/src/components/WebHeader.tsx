@@ -4,8 +4,8 @@ import { Brand, Dialog } from './ui';
 
 const nicknameKey = 'home.childNickname';
 export function savedNickname() {
-  try { return localStorage.getItem(nicknameKey) || '宝贝'; }
-  catch { return '宝贝'; }
+  try { return localStorage.getItem(nicknameKey) || '缓缓'; }
+  catch { return '缓缓'; }
 }
 
 type Props = {
@@ -19,7 +19,7 @@ export default function WebHeader({ page, nickname, onNameChange, navigate }: Pr
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(nickname);
   const [error, setError] = useState('');
-  const active = ['home', 'guide', 'materials'].includes(page) ? page : page === 'record' ? '' : 'history';
+  const active = ['home', 'guide', 'materials', 'logs'].includes(page) ? page : page === 'record' ? '' : 'history';
   const saveName = () => {
     if (!draft.trim()) return;
     try {
@@ -35,7 +35,7 @@ export default function WebHeader({ page, nickname, onNameChange, navigate }: Pr
           <Brand />
         </button>
         <nav aria-label="主导航">
-          {[['home','首页'],['history','识字档案'],['materials','教学材料录入'],['guide','使用指南']].map(([route,label]) =>
+          {[['home','首页'],['history','识字档案'],['materials','教学材料录入'],['guide','使用指南'],['logs','运行日志']].map(([route,label]) =>
             <button key={route} aria-current={active === route ? 'page' : undefined}
               onClick={() => navigate(route)}>{label}</button>)}
         </nav>

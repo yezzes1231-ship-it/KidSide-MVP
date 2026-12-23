@@ -1,6 +1,6 @@
 """本地 Web 服务器入口。
 
-在用户自己的电脑上运行（默认 127.0.0.1:8787），从 .env.local 读取百炼 API Key，
+在用户自己的电脑上运行（默认 127.0.0.1:8787），从 .env.local 读取模型密钥，
 把 POST 请求交给 LocalApi 处理，供本地页面使用。
 """
 import os
@@ -34,6 +34,11 @@ def read_key():
 api = LocalApi(read_key)
 
 app = FastAPI()
+
+
+@app.get('/api/health')
+async def health():
+    return {'service': 'kidside', 'analyzer': os.getenv('KIDSIDE_ANALYZER','pi')}
 
 
 @app.api_route('/{path:path}', methods=['POST'])

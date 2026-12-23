@@ -11,8 +11,10 @@ class AudioGroupTests(unittest.TestCase):
         for lesson in lessons:
             self.assertIn("audio_groups", lesson)
             groups = lesson["audio_groups"]
-            self.assertEqual({g["type"] for g in groups},
-                             {"character", "word", "sentence"})
+            cards_only = lesson["id"] in {"45kuaiDu-2-17", "45kuaiDu-2-19", "45kuaiDu-2-20"}
+            expected = {"character"} if cards_only else {"character", "word", "sentence"}
+            self.assertEqual({g["type"] for g in groups}, expected)
+            self.assertEqual({u["type"] for u in lesson["units"]}, expected)
             unit_by_id = {u["id"]: u for u in lesson["units"]}
             for group in groups:
                 self.assertEqual({unit_by_id[uid]["type"] for uid in group["unit_ids"]},

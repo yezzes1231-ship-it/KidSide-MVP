@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withAnalysis } from '../src/lib/analysis.ts';
-import { nonIndependentCharacters, characterCollection, confirmationGroups, independentCharacters, curriculumFromDocument } from '../src/lib/characterCollection.ts';
+import { applyReview, reviewKey, nonIndependentCharacters, characterCollection, confirmationGroups, independentCharacters, curriculumFromDocument } from '../src/lib/characterCollection.ts';
 import type { Activity, PerformanceResult } from '../src/types.ts';
 import { sampleActivities } from '../src/data/samples.ts';
 
@@ -85,4 +85,25 @@ test('08 displays the non-independent list without counting it in the archive', 
   assert.deepEqual(nonIndependentCharacters(row), ['来']);
   assert.deepEqual(confirmationGroups(row, []).added, chars);
   assert.deepEqual([...characterCollection([], [{...row, awaitingConfirmation:false}]).read], chars);
+});
+
+test('parent review adjusts each occurrence and preserves evidence in other recordings',()=>{
+  const activity:Activity={...sampleActivities[0],sample:false,awaitingConfirmation:false,
+    analysis:{independentCharacters:['雨'],independentCount:1,details:[{
+      segment:{index:1,start_ms:0,end_ms:5000},
+      rows:['雨','雨','天'].map((character,i)=>({character,position:i+1,unit_id:'u',decision:i===2?'未读出':'独立读出'})),
+    }]}};
+  const key=(n:number)=>reviewKey(1,'u',n);
+  const one=applyReview(activity,{[key(1)]:'本次未独立读对'});
+  assert.deepEqual(independentCharacters(one),['雨']);
+  assert.deepEqual(nonIndependentCharacters(one),[]);
+  const two=applyReview(one,{[key(2)]:'待确认',[key(3)]:'独立读出'});
+  assert.deepEqual(independentCharacters(two),['天']);
+  assert.deepEqual(nonIndependentCharacters(two),['雨']);
+  const three=applyReview(two,{[key(1)]:'未读出'});
+  assert.deepEqual(nonIndependentCharacters(three),[]);
+  assert.ok(three.analysis && 'independentCharacters' in three.analysis);
+  assert.equal(three.analysis.details?.[0].rows?.[0].originalDecision,'独立读出');
+  assert.equal(characterCollection([],[three]).read.has('雨'),false);
+  assert.equal(characterCollection([],[three,{...activity,id:'other'}]).read.has('雨'),true);
 });

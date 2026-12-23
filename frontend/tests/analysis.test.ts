@@ -81,3 +81,36 @@ test('missing progress endpoint does not prevent analysis', async t => {
   assert.deepEqual(await analyzeRecording(row, value => seen.push(value)), {segments});
   assert.deepEqual(seen, [{stage: 'waiting'}]);
 });
+
+test('only confirmed local course ids contribute; hidden drafts and prior transcripts are not submitted', async t=>{
+  const {recentLessons}=await import('../src/lib/analysis.ts');
+  const history=Array.from({length:8},(_,i)=>({...row,id:String(i),createdAt:'2026-12-0'+(i+1),awaitingConfirmation:i===6,sample:i===5,
+    analysis:{independentCharacters:['马'],pi:{lessonIds:['lesson-'+i,'lesson-'+i],summary:'private',review:'',calls:2,speakers:'',archive:true}}}));
+  assert.deepEqual(recentLessons(history,'7'),['lesson-4','lesson-3','lesson-2','lesson-1','lesson-0']);
+  t.mock.method(globalThis,'fetch',async (_url:string,options:RequestInit)=>{
+    const form=options.body as FormData;
+    assert.equal(form.has('materials'),false);
+    assert.equal(form.get('recentLessons'),JSON.stringify(['lesson-4','lesson-3','lesson-2','lesson-1','lesson-0']));
+    return Response.json({reason:'ok'});
+  });
+  await analyzeRecording({...row,id:'7',input:{character:'旧材料',word:'',sentence:''}},undefined,history);
+});
+
+test('cancel stops the same job and a retry uses a fresh id', async t => {
+  const controller = new AbortController();
+  const ids: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (path: string, options: RequestInit) => {
+    ids.push(new Headers(options.headers).get('X-Analysis-Id')!);
+    if (ids.length === 1) {
+      controller.abort();
+      options.signal!.throwIfAborted();
+    }
+    if (path === '/api/analysis-cancel') return Response.json({stopped:true});
+    return Response.json({reason:'ok'});
+  });
+  await assert.rejects(analyzeRecording(row, undefined, [], undefined, undefined, controller.signal), {name:'AbortError'});
+  await analyzeRecording(row);
+  assert.equal(ids.length, 3);
+  assert.equal(ids[0], ids[1]);
+  assert.notEqual(ids[1], ids[2]);
+});
